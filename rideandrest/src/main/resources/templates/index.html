@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RideAndRest</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <main class="card">
+    <h1>RideAndRest</h1>
+    <p class="subtitle">A secure, fast and restful ride, whenever you need it.</p>
+
+    <form th:action="@{/trips}" th:object="${form}" method="post">
+
+      <label>Ride type
+        <select th:field="*{type}">
+          <option th:each="t : ${rideTypes}" th:value="${t}" th:text="${t}"></option>
+        </select>
+      </label>
+
+      <label>Destination X (0 to 20)
+        <input type="number" step="any" th:field="*{destX}">
+        <span class="error" th:if="${#fields.hasErrors('destX')}" th:errors="*{destX}"></span>
+      </label>
+
+      <label>Destination Y (0 to 20)
+        <input type="number" step="any" th:field="*{destY}">
+        <span class="error" th:if="${#fields.hasErrors('destY')}" th:errors="*{destY}"></span>
+      </label>
+
+      <label>Match me with
+        <select th:field="*{matching}">
+          <option value="nearest">Nearest driver</option>
+          <option value="rating">Top-rated driver</option>
+        </select>
+      </label>
+
+      <fieldset>
+        <legend>Add-ons</legend>
+        <label class="check"><input type="checkbox" th:field="*{childSeat}"> Child seat (+$2.50)</label>
+        <label class="check"><input type="checkbox" th:field="*{luggage}"> Extra luggage (+$3.00)</label>
+        <label class="check"><input type="checkbox" th:field="*{surge}"> Surge x1.5</label>
+      </fieldset>
+
+      <p class="error" th:if="${error}" th:text="${error}"></p>
+
+      <button type="submit">Request ride</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your trip</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <main class="card">
+
+    <!-- Trip not found -->
+    <div th:if="${trip == null}">
+      <h1>Trip not found</h1>
+      <a class="link" th:href="@{/}">Back to home</a>
+    </div>
+
+    <!-- Trip found -->
+    <div th:if="${trip != null}">
+      <h1>Trip <span th:text="'#' + ${trip.id}"></span></h1>
+
+      <span class="badge"
+            th:text="${trip.status}"
+            th:classappend="${trip.status.name() == 'COMPLETED'} ? 'done' : ''"></span>
+
+      <dl>
+        <dt>Ride</dt>
+        <dd th:text="${trip.description}"></dd>
+
+        <dt>Distance</dt>
+        <dd th:text="${#numbers.formatDecimal(trip.km, 1, 1)} + ' km'"></dd>
+
+        <dt>Fare</dt>
+        <dd class="fare" th:text="'$' + ${#numbers.formatDecimal(trip.fare, 1, 2)}"></dd>
+
+        <dt>Driver</dt>
+        <dd th:text="${trip.driver.name}"></dd>
+
+        <dt>Car</dt>
+        <dd th:text="${trip.driver.car}"></dd>
+
+        <dt>Rating</dt>
+        <dd th:text="${trip.driver.rating} + ' ★'"></dd>
+      </dl>
+
+      <!-- One click = one State pattern transition -->
+      <form th:if="${trip.status.name() != 'COMPLETED'}"
+            th:action="@{/trips/{id}/advance(id=${trip.id})}" method="post">
+        <button type="submit"
+                th:text="${trip.status.name() == 'REQUESTED' ? 'Driver accepts the trip'
+                        : trip.status.name() == 'ACCEPTED' ? 'Driver has arrived'
+                        : trip.status.name() == 'DRIVER_ARRIVED' ? 'Start the trip'
+                        : 'Complete the trip'}">Next step</button>
+      </form>
+
+      <div class="summary" th:if="${trip.status.name() == 'COMPLETED'}">
+        <p>Trip complete. <span th:text="${trip.rider.name}"></span> paid
+           <strong th:text="'$' + ${#numbers.formatDecimal(trip.fare, 1, 2)}"></strong>.</p>
+        <p><span th:text="${trip.driver.name}"></span> earned
+           <strong th:text="'$' + ${#numbers.formatDecimal(trip.fare * 0.8, 1, 2)}"></strong>.</p>
+        <a class="link" th:href="@{/}">Book another ride</a>
+      </div>
+    </div>
+
+  </main>
+</body>
+</html>
