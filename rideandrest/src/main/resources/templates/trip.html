@@ -1,67 +1,210 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your trip</title>
-  <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your trip</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
+
 <body>
-  <main class="card">
+<main class="card">
 
-    <!-- Trip not found -->
     <div th:if="${trip == null}">
-      <h1>Trip not found</h1>
-      <a class="link" th:href="@{/}">Back to home</a>
+        <h1>Trip not found</h1>
+        <a class="link" th:href="@{/}">Back to home</a>
     </div>
 
-    <!-- Trip found -->
-    <div th:if="${trip != null}">
-      <h1>Trip <span th:text="'#' + ${trip.id}"></span></h1>
+    <div th:if="${trip != null}"
+         id="tripContainer"
+         th:data-trip-id="${trip.id}">
 
-      <span class="badge"
-            th:text="${trip.status}"
-            th:classappend="${trip.status.name() == 'COMPLETED'} ? 'done' : ''"></span>
+        <h1>Your ride</h1>
 
-      <dl>
-        <dt>Ride</dt>
-        <dd th:text="${trip.description}"></dd>
+        <h2>Trip #<span th:text="${trip.id}"></span></h2>
 
-        <dt>Distance</dt>
-        <dd th:text="${#numbers.formatDecimal(trip.km, 1, 1)} + ' km'"></dd>
+        <!-- Current status -->
+        <span id="tripStatus"
+              class="badge"
+              th:text="${trip.status}">
+        </span>
 
-        <dt>Fare</dt>
-        <dd class="fare" th:text="'$' + ${#numbers.formatDecimal(trip.fare, 1, 2)}"></dd>
+        <!-- Client waiting panel -->
+        <div id="waitingPanel" class="summary"
+             th:style="${trip.status.name() == 'COMPLETED' or trip.status.name() == 'REJECTED'} ? 'display:none' : ''">
 
-        <dt>Driver</dt>
-        <dd th:text="${trip.driver.name}"></dd>
+            <h2 id="statusTitle">Waiting for your driver</h2>
 
-        <dt>Car</dt>
-        <dd th:text="${trip.driver.car}"></dd>
+            <p id="statusMessage"
+               th:text="${trip.status.name() == 'REQUESTED'
+                    ? 'Your ride has been requested. Waiting for the driver to accept...'
+                    : trip.status.name() == 'ACCEPTED'
+                    ? 'Your driver has accepted your ride!'
+                    : trip.status.name() == 'DRIVER_ARRIVED'
+                    ? 'Your driver has arrived!'
+                    : 'Your trip is currently in progress.'}">
+                Waiting for your driver...
+            </p>
 
-        <dt>Rating</dt>
-        <dd th:text="${trip.driver.rating} + ' ★'"></dd>
-      </dl>
+            <p>Please keep this page open for updates.</p>
+        </div>
 
-      <!-- One click = one State pattern transition -->
-      <form th:if="${trip.status.name() != 'COMPLETED'}"
-            th:action="@{/trips/{id}/advance(id=${trip.id})}" method="post">
-        <button type="submit"
-                th:text="${trip.status.name() == 'REQUESTED' ? 'Driver accepts the trip'
-                        : trip.status.name() == 'ACCEPTED' ? 'Driver has arrived'
-                        : trip.status.name() == 'DRIVER_ARRIVED' ? 'Start the trip'
-                        : 'Complete the trip'}">Next step</button>
-      </form>
+        <!-- Ride information -->
+        <h2>Ride details</h2>
 
-      <div class="summary" th:if="${trip.status.name() == 'COMPLETED'}">
-        <p>Trip complete. <span th:text="${trip.rider.name}"></span> paid
-           <strong th:text="'$' + ${#numbers.formatDecimal(trip.fare, 1, 2)}"></strong>.</p>
-        <p><span th:text="${trip.driver.name}"></span> earned
-           <strong th:text="'$' + ${#numbers.formatDecimal(trip.fare * 0.8, 1, 2)}"></strong>.</p>
-        <a class="link" th:href="@{/}">Book another ride</a>
-      </div>
+        <dl>
+            <dt>Ride</dt>
+            <dd th:text="${trip.description}"></dd>
+
+            <dt>Distance</dt>
+            <dd th:text="${#numbers.formatDecimal(trip.km, 1, 1)} + ' km'"></dd>
+
+            <dt>Fare</dt>
+            <dd class="fare"
+                th:text="'$' + ${#numbers.formatDecimal(trip.fare, 1, 2)}"></dd>
+
+            <dt>Driver</dt>
+            <dd th:text="${trip.driver.name}"></dd>
+
+            <dt>Car</dt>
+            <dd th:text="${trip.driver.car}"></dd>
+
+            <dt>Rating</dt>
+            <dd th:text="${trip.driver.rating} + ' ★'"></dd>
+        </dl>
+
+        <!-- Completion summary -->
+        <div id="completedPanel"
+             class="summary"
+             th:style="${trip.status.name() == 'COMPLETED'} ? '' : 'display:none'">
+
+            <h2>Trip completed!</h2>
+
+            <p>
+                You paid
+                <strong th:text="'$' + ${#numbers.formatDecimal(trip.fare, 1, 2)}"></strong>.
+            </p>
+
+            <a class="link" th:href="@{/}">Book another ride</a>
+        </div>
+
+        <!-- Rejected trip panel -->
+<div id="rejectedPanel"
+     class="summary"
+     th:style="${trip.status.name() == 'REJECTED'} ? '' : 'display:none'">
+
+    <h2>Driver refused the trip</h2>
+
+    <p>
+        Unfortunately, your driver cannot accept this ride.
+        Please request another ride.
+    </p>
+
+    <a class="link" th:href="@{/}">Book another ride</a>
+</div>
+
     </div>
+      <!-- Dashboard navigation -->
+<div class="dashboard-navigation">
+    <h3>Choose your dashboard</h3>
 
-  </main>
+    <a th:href="@{/}" class="dashboard-btn">
+        Client Dashboard
+    </a>
+
+    <a th:href="@{/driver/1}" class="dashboard-btn">
+        Driver: Karim
+    </a>
+
+    <a th:href="@{/driver/2}" class="dashboard-btn">
+        Driver: Sara
+    </a>
+
+    <a th:href="@{/driver/3}" class="dashboard-btn">
+        Driver: Omar
+    </a>
+</main>
+
+<script th:if="${trip != null}" th:inline="javascript">
+    const tripId = /*[[${trip.id}]]*/ 0;
+
+    const statusElement = document.getElementById("tripStatus");
+    const titleElement = document.getElementById("statusTitle");
+    const messageElement = document.getElementById("statusMessage");
+    const waitingPanel = document.getElementById("waitingPanel");
+    const completedPanel = document.getElementById("completedPanel");
+
+    function updateStatus(status) {
+
+        statusElement.textContent = status;
+
+        const messages = {
+            REQUESTED: {
+                title: "Waiting for your driver",
+                message: "Your ride has been requested. Waiting for the driver to accept..."
+            },
+            ACCEPTED: {
+                title: "Driver accepted!",
+                message: "Your driver has accepted your ride and is on the way."
+            },
+            DRIVER_ARRIVED: {
+                title: "Your driver has arrived!",
+                message: "Your driver is waiting for you at the pickup location."
+            },
+            IN_PROGRESS: {
+                title: "Enjoy your ride!",
+                message: "Your trip is now in progress."
+            }
+        };
+
+        if (status === "COMPLETED") {
+            waitingPanel.style.display = "none";
+            completedPanel.style.display = "block";
+            statusElement.classList.add("done");
+            return false;
+        }
+
+        const current = messages[status];
+
+        if (current) {
+            titleElement.textContent = current.title;
+            messageElement.textContent = current.message;
+            waitingPanel.style.display = "block";
+        }
+
+        return true;
+    }
+
+    async function checkTripStatus() {
+        try {
+            const response = await fetch(`/trips/${tripId}/status`);
+
+            if (!response.ok) {
+                console.error("Could not retrieve trip status.");
+                return true;
+            }
+
+            const status = (await response.text()).trim();
+
+            return updateStatus(status);
+
+        } catch (error) {
+            console.error("Error checking trip status:", error);
+            return true;
+        }
+    }
+
+    async function startPolling() {
+        const shouldContinue = await checkTripStatus();
+
+        if (shouldContinue) {
+            setTimeout(startPolling, 3000);
+        }
+    }
+
+    startPolling();
+</script>
+
 </body>
 </html>

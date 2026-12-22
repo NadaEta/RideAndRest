@@ -1,52 +1,173 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RideAndRest</title>
-  <link rel="stylesheet" th:href="@{/css/style.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RideAndRest</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  
+       <style>
+        
+        #map {
+            height: 400px;
+            width: 100%;
+            border-radius: 12px;
+            margin: 15px 0;
+            z-index: 1;
+        }
+
+        .location-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+
+        .location-controls button {
+            flex: 1;
+        }
+
+        .location-info {
+            font-size: 14px;
+            margin: 8px 0;
+        }
+    </style>
+   
 </head>
+
 <body>
-  <main class="card">
+<main class="card">
+
+
+
+
     <h1>RideAndRest</h1>
-    <p class="subtitle">A secure, fast and restful ride, whenever you need it.</p>
+    <p class="subtitle">
+        A secure, fast and restful ride, whenever you need it.
+    </p>
 
     <form th:action="@{/trips}" th:object="${form}" method="post">
 
-      <label>Ride type
-        <select th:field="*{type}">
-          <option th:each="t : ${rideTypes}" th:value="${t}" th:text="${t}"></option>
-        </select>
-      </label>
+        <label>Ride type
+            <select th:field="*{type}">
+                <option th:each="t : ${rideTypes}"
+                        th:value="${t}"
+                        th:text="${t}">
+                </option>
+            </select>
+        </label>
 
-      <label>Destination X (0 to 20)
-        <input type="number" step="any" th:field="*{destX}">
-        <span class="error" th:if="${#fields.hasErrors('destX')}" th:errors="*{destX}"></span>
-      </label>
+        <h3>Choose your locations</h3>
 
-      <label>Destination Y (0 to 20)
-        <input type="number" step="any" th:field="*{destY}">
-        <span class="error" th:if="${#fields.hasErrors('destY')}" th:errors="*{destY}"></span>
-      </label>
+        <p class="location-info">
+            First select your pickup point, then select your destination.
+        </p>
 
-      <label>Match me with
-        <select th:field="*{matching}">
-          <option value="nearest">Nearest driver</option>
-          <option value="rating">Top-rated driver</option>
-        </select>
-      </label>
+        <div class="location-controls">
+            <button type="button" id="pickupBtn">
+                Select pickup
+            </button>
 
-      <fieldset>
-        <legend>Add-ons</legend>
-        <label class="check"><input type="checkbox" th:field="*{childSeat}"> Child seat (+$2.50)</label>
-        <label class="check"><input type="checkbox" th:field="*{luggage}"> Extra luggage (+$3.00)</label>
-        <label class="check"><input type="checkbox" th:field="*{surge}"> Surge x1.5</label>
-      </fieldset>
+            <button type="button" id="destinationBtn">
+                Select destination
+            </button>
+        </div>
 
-      <p class="error" th:if="${error}" th:text="${error}"></p>
+        <p id="selectionStatus" class="location-info">
+            Detecting your location...
+        </p>
 
-      <button type="submit">Request ride</button>
+        <div id="map"></div>
+
+        <!-- Hidden coordinates sent to Spring Boot -->
+
+        <input type="hidden"
+               th:field="*{pickupLatitude}"
+               id="pickupLatitude">
+
+        <input type="hidden"
+               th:field="*{pickupLongitude}"
+               id="pickupLongitude">
+
+        <input type="hidden"
+               th:field="*{destinationLatitude}"
+               id="destinationLatitude">
+
+        <input type="hidden"
+               th:field="*{destinationLongitude}"
+               id="destinationLongitude">
+
+        <p class="error"
+           th:if="${#fields.hasErrors('pickupLatitude')}"
+           th:errors="*{pickupLatitude}"></p>
+
+        <p class="error"
+           th:if="${#fields.hasErrors('destinationLatitude')}"
+           th:errors="*{destinationLatitude}"></p>
+
+        <label>Match me with
+            <select th:field="*{matching}">
+                <option value="nearest">Nearest driver</option>
+                <option value="rating">Top-rated driver</option>
+            </select>
+        </label>
+
+        <fieldset>
+            <legend>Add-ons</legend>
+
+            <label class="check">
+                <input type="checkbox" th:field="*{childSeat}">
+                Child seat (+$2.50)
+            </label>
+
+            <label class="check">
+                <input type="checkbox" th:field="*{luggage}">
+                Extra luggage (+$3.00)
+            </label>
+
+            <label class="check">
+                <input type="checkbox" th:field="*{surge}">
+                Surge x1.5
+            </label>
+        </fieldset>
+
+        <p class="error"
+           th:if="${error}"
+           th:text="${error}">
+        </p>
+
+        <button type="submit">Request ride</button>
+
     </form>
-  </main>
+    <!-- Dashboard navigation -->
+<div class="dashboard-navigation">
+    <h3>Choose your dashboard</h3>
+
+    <a th:href="@{/}" class="dashboard-btn">
+        Client Dashboard
+    </a>
+
+    <a th:href="@{/driver/1}" class="dashboard-btn">
+        Driver: Karim
+    </a>
+
+    <a th:href="@{/driver/2}" class="dashboard-btn">
+        Driver: Sara
+    </a>
+
+    <a th:href="@{/driver/3}" class="dashboard-btn">
+        Driver: Omar
+    </a>
+</div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script th:src="@{/js/map.js}"></script>
 </body>
 </html>

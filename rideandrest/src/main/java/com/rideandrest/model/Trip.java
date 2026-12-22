@@ -26,6 +26,7 @@ public class Trip {
 
     // State pattern: delegate to the current state
     public void accept()        { state.accept(this); }
+    public void refuse()        { state.refuse(this); }
     public void driverArrived() { state.driverArrived(this); }
     public void start()         { state.start(this); }
     public void complete()      { state.complete(this); }

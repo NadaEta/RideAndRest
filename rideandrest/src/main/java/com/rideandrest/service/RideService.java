@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
+import com.rideandrest.model.TripStatus;
 @Service
 public class RideService {
     private final List<Driver> drivers = new ArrayList<>();
@@ -17,9 +17,9 @@ public class RideService {
 
     @PostConstruct
     void seed() {
-        drivers.add(new Driver("Karim", "Toyota Corolla", 4.2, new Location(1, 1)));
-        drivers.add(new Driver("Sara", "Hyundai Elantra", 4.9, new Location(5, 5)));
-        drivers.add(new Driver("Omar", "Kia Carnival", 4.5, new Location(9, 2)));
+        drivers.add(new Driver(1, "Karim", "Toyota Corolla", 4.5,  new Location(36.30, 6.60)));
+        drivers.add(new Driver(2, "Sara", "Hyundai Elantra", 4.2, new Location(36.32, 6.62)));
+        drivers.add(new Driver(3, "Omar", "Kia Carnival", 4.9, new Location(36.50, 6.80)));
     }
 
     public synchronized Trip requestTrip(Rider rider, Location destination,
@@ -45,24 +45,81 @@ public class RideService {
         return drivers;
     }
 
-    // One button press in the UI = one State pattern transition
-    public synchronized void advance(int id) {
-        Trip t = trips.get(id);
-        if (t == null) return;
+    // Find a driver using their ID
+public Driver findDriver(int id) {
+    return drivers.stream()
+            .filter(driver -> driver.getId() == id)
+            .findFirst()
+            .orElse(null);
+}
 
-        switch (t.getStatus()) {
-            case REQUESTED      -> t.accept();
-            case ACCEPTED       -> t.driverArrived();
-            case DRIVER_ARRIVED -> t.start();
-            case IN_PROGRESS    -> {
+// Get all trips assigned to one driver
+public List<Trip> getTripsForDriver(int driverId) {
+    return trips.values().stream()
+            .filter(trip -> trip.getDriver().getId() == driverId)
+            .toList();
+}
+
+    public synchronized void refuseTrip(int tripId, int driverId) {
+
+    Trip trip = trips.get(tripId);
+
+    if (trip == null) {
+        throw new IllegalArgumentException("Trip not found");
+    }
+
+    if (trip.getDriver().getId() != driverId) {
+        throw new IllegalStateException(
+                "This trip is not assigned to this driver"
+        );
+    }
+
+    if (trip.getStatus() != TripStatus.REQUESTED) {
+        throw new IllegalStateException(
+                "Only requested trips can be refused"
+        );
+    }
+
+    trip.refuse();
+
+    // Make the driver available again
+    trip.getDriver().setAvailable(true);
+}
+    // One button press in the UI = one State pattern transition
+    public synchronized void advance(int tripId, int driverId) {
+
+    Trip t = trips.get(tripId);
+
+    if (t == null) {
+        throw new IllegalArgumentException("Trip not found");
+    }
+
+    if (t.getDriver().getId() != driverId) {
+        throw new IllegalStateException(
+                "This trip is not assigned to this driver");
+    }
+
+    switch (t.getStatus()) {
+        case REQUESTED -> t.accept();
+
+        case ACCEPTED -> t.driverArrived();
+
+        case DRIVER_ARRIVED -> t.start();
+
+        case IN_PROGRESS -> {
             t.complete();
+
             Driver d = t.getDriver();
             d.setEarnings(d.getEarnings() + t.getFare() * 0.8);
             d.setLocation(t.getDestination());
             d.setAvailable(true);
-             t.getRider().setLocation(t.getDestination());
-          }
-            case COMPLETED      -> { }
+
+            t.getRider().setLocation(t.getDestination());
+        }
+
+        case COMPLETED -> {
+            // Nothing to do
         }
     }
+}
 }

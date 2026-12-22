@@ -26,3 +26,34 @@ dd { margin: 0; font-weight: 500; }
 
 .summary { background: #f6faf7; border-radius: 8px; padding: .5rem 1rem; margin-top: 1rem; }
 .link { display: inline-block; margin-top: .5rem; color: #1a73e8; }
+
+.dashboard-navigation {
+    margin-bottom: 25px;
+    padding: 18px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.dashboard-navigation h3 {
+    width: 100%;
+    margin-top: 0;
+}
+
+.dashboard-btn {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #263b55;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.dashboard-btn:hover {
+    background: #3d5878;
+}
+
+

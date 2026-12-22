@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Driver Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<main class="card">
+
+    <h1>Driver Dashboard</h1>
+
+    <h2>
+        Welcome, <span th:text="${driver.name}"></span>!
+    </h2>
+
+    <p>
+        Car: <span th:text="${driver.car}"></span>
+    </p>
+
+    <p>
+        Rating: <span th:text="${driver.rating}"></span> ★
+    </p>
+
+    <p>
+        Earnings: $<span th:text="${driver.earnings}"></span>
+    </p>
+
+    <hr>
+
+    <h2>Your assigned trips</h2>
+
+    <div th:if="${#lists.isEmpty(trips)}">
+        <p>You don't have any assigned trips.</p>
+    </div>
+
+    <div th:each="trip : ${trips}" class="summary">
+
+        <h3>
+            Trip #<span th:text="${trip.id}"></span>
+        </h3>
+
+        <p>
+            Client: <span th:text="${trip.rider.name}"></span>
+        </p>
+
+        <p>
+            Ride: <span th:text="${trip.description}"></span>
+        </p>
+
+        <p>
+            Status: <strong th:text="${trip.status}"></strong>
+        </p>
+
+        <p>
+            Fare: $<span th:text="${trip.fare}"></span>
+        </p>
+
+        
+<!-- Accept trip -->
+<form th:if="${trip.status.name() == 'REQUESTED'}"
+      th:action="@{/driver/{driverId}/trips/{tripId}/advance(
+          driverId=${driver.id}, tripId=${trip.id})}"
+      method="post">
+
+    <button type="submit">Accept Trip</button>
+</form>
+
+<!-- Refuse trip -->
+<form th:if="${trip.status.name() == 'REQUESTED'}"
+      th:action="@{/driver/{driverId}/trips/{tripId}/refuse(
+          driverId=${driver.id}, tripId=${trip.id})}"
+      method="post">
+
+    <button type="submit"
+            style="background-color: #c0392b;">
+        Refuse Trip
+    </button>
+</form>
+
+<!-- Continue trip after acceptance -->
+<form th:if="${trip.status.name() == 'ACCEPTED'
+             or trip.status.name() == 'DRIVER_ARRIVED'
+             or trip.status.name() == 'IN_PROGRESS'}"
+      th:action="@{/driver/{driverId}/trips/{tripId}/advance(
+          driverId=${driver.id}, tripId=${trip.id})}"
+      method="post">
+
+    <button type="submit"
+            th:text="${trip.status.name() == 'ACCEPTED'
+                ? 'Mark as arrived'
+                : trip.status.name() == 'DRIVER_ARRIVED'
+                ? 'Start trip'
+                : 'Complete trip'}">
+    </button>
+</form>
+
+<!-- Completed trip -->
+<p th:if="${trip.status.name() == 'COMPLETED'}">
+    This trip is completed.
+</p>
+
+<!-- Refused trip -->
+<p th:if="${trip.status.name() == 'REJECTED'}">
+    You refused this trip.
+</p>
+
+        <p th:if="${trip.status.name() == 'COMPLETED'}">
+            This trip is completed.
+        </p>
+
+    </div>
+  <!-- Dashboard navigation -->
+<div class="dashboard-navigation">
+    <h3>Choose your dashboard</h3>
+
+    <a th:href="@{/}" class="dashboard-btn">
+        Client Dashboard
+    </a>
+
+    <a th:href="@{/driver/1}" class="dashboard-btn">
+        Driver: Karim
+    </a>
+
+    <a th:href="@{/driver/2}" class="dashboard-btn">
+        Driver: Sara
+    </a>
+
+    <a th:href="@{/driver/3}" class="dashboard-btn">
+        Driver: Omar
+    </a>
+</div>
+</main>
+
+</body>
+</html>

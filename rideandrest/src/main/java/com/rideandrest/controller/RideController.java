@@ -60,9 +60,17 @@ public class RideController {
                         ? new TopRatedDriverStrategy()
                         : new NearestDriverStrategy();
 
-        Rider rider = new Rider("Guest", new Location(2, 2));
-        Location destination = new Location(form.getDestX(), form.getDestY());
+       Location pickup = new Location(
+        form.getPickupLatitude(),
+        form.getPickupLongitude()
+);
 
+Location destination = new Location(
+        form.getDestinationLatitude(),
+        form.getDestinationLongitude()
+);
+
+Rider rider = new Rider("Guest", pickup);
         try {
             Trip trip = service.requestTrip(rider, destination, ride, strategy);
             return "redirect:/trips/" + trip.getId();
@@ -79,10 +87,21 @@ public class RideController {
         return "trip";
     }
 
+    @GetMapping("/trips/{id}/status")
+@ResponseBody
+public String getTripStatus(@PathVariable int id) {
+    Trip trip = service.find(id);
+
+    if (trip == null) {
+        return "NOT_FOUND";
+    }
+
+    return trip.getStatus().name();
+}
     // The "Next step" button
-    @PostMapping("/trips/{id}/advance")
+    /*@PostMapping("/trips/{id}/advance")
     public String advance(@PathVariable int id) {
         service.advance(id);
         return "redirect:/trips/" + id;
-    }
+    }*/ 
 }

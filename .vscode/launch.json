@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-RideandrestApplication<rideandrest>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.rideandrest.RideandrestApplication",
+            "projectName": "rideandrest",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
